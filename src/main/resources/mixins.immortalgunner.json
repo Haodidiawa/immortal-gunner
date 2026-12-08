@@ -1,0 +1,37 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.bluefish.immortalgunner.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "ProfessionMixin",
+    "ProfessionItemsMixin",
+    "ProfessionActiveMixin",
+    "ProfessionServiceMixin",
+    "ProfessionClientMixin",
+    "GunSelfBreakthroughMixin",
+    "GunBreakthroughMixin",
+    "GunForgingMixin",
+    "GunForgeSlotMixin",
+    "GunRarityMixin",
+    "GunSelfBreakthroughRulesMixin",
+    "GunExchangeMixin",
+    "ForgeAffixEffectsMixin",
+    "GunRewardPoolMixin",
+    "GunnerRewardGrantMixin",
+    "GunnerBossCardMixin",
+    "GunShopPoolMixin",
+    "SniperRpmMixin",
+    "SniperScriptTimeMixin",
+    "SniperMovementMixin",
+    "GunTreasureCatalogMixin",
+    "GunHeldTreasureMixin",
+    "GunScriptCapacityMixin",
+    "GunCanReloadCapacityMixin"
+  ],
+  "client": ["client.SniperAnimationMixin", "client.SniperRunnerMixin", "client.GunImmortalTooltipMixin"],
+  "server": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
