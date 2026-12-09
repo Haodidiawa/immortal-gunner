@@ -119,18 +119,41 @@ public final class GunnerBlackHole {
     }
 
     private static void particles(ServerLevel level, Vec3 center, long age, double radius) {
-        // 每2tick四个紫色环点和一个中心粒子；粒子位置作小幅呼吸，不生成客户端类。
-        double phase = (double) age * 0.22;
-        double ring = 0.75 + 0.55 * Math.sin((double) age * Math.PI / DURATION_TICKS);
-        for (int i = 0; i < 4; i++) {
-            double angle = phase + i * (Math.PI / 2.0);
-            double x = center.f_82479_ + Math.cos(angle) * ring;
-            double z = center.f_82481_ + Math.sin(angle) * ring;
-            level.m_8767_(ParticleTypes.f_123810_, x, center.f_82480_ + 0.35, z,
-                    1, 0.06, 0.10, 0.06, 0.01);
+        // Server broadcasts vanilla particles: visible to nearby players, no client-only classes or assets.
+        double phase = age * 0.24;
+        double fade = Math.min(1.0, Math.max(0.0, (DURATION_TICKS - age) / 10.0));
+        double ring = (0.65 + 0.35 * Math.sin(age * Math.PI / DURATION_TICKS)) * fade;
+        // Dense rotating accretion ring; two tilted arcs give the center a spherical silhouette.
+        for (int i = 0; i < 16; i++) {
+            double angle = phase + i * Math.PI * 2.0 / 16;
+            double x = Math.cos(angle) * ring;
+            double z = Math.sin(angle) * ring;
+            level.m_8767_(ParticleTypes.f_123810_, center.f_82479_ + x,
+                    center.f_82480_ + 0.65 + Math.sin(angle) * 0.28, center.f_82481_ + z,
+                    1, 0, 0, 0, 0);
         }
-        level.m_8767_(ParticleTypes.f_123815_, center.f_82479_, center.f_82480_ + 0.5, center.f_82481_,
-                1, 0.18, 0.12, 0.18, 0.01);
+        // Three spiral arms contract from the pull radius toward the core over a half-second cycle.
+        double contraction = 1.0 - (age % 12) / 12.0;
+        for (int arm = 0; arm < 3; arm++) {
+            for (int step = 0; step < 4; step++) {
+                double r = (0.3 + (radius - 0.3) * contraction) * (1.0 - step * 0.18);
+                double angle = -phase + arm * Math.PI * 2.0 / 3 + step * 0.45;
+                level.m_8767_(ParticleTypes.f_123810_, center.f_82479_ + Math.cos(angle) * r,
+                        center.f_82480_ + 0.2 + step * 0.08, center.f_82481_ + Math.sin(angle) * r,
+                        1, 0, 0, 0, 0);
+            }
+        }
+        // Sparse ground outline communicates the actual six-block gameplay radius.
+        if (age % 8 == 0) {
+            for (int i = 0; i < 24; i++) {
+                double angle = i * Math.PI * 2.0 / 24 + phase * 0.1;
+                level.m_8767_(ParticleTypes.f_123810_, center.f_82479_ + Math.cos(angle) * radius,
+                        center.f_82480_ + 0.08, center.f_82481_ + Math.sin(angle) * radius,
+                        1, 0, 0, 0, 0);
+            }
+        }
+        level.m_8767_(ParticleTypes.f_123815_, center.f_82479_, center.f_82480_ + 0.65, center.f_82481_,
+                3, 0.12 * fade, 0.18 * fade, 0.12 * fade, 0.01);
     }
 
     @SubscribeEvent

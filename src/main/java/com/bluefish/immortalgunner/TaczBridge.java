@@ -53,7 +53,7 @@ public final class TaczBridge {
     private static final double AWM_RATE = 1.0;
 
     /** 灼烧叠层的内部冷却（毫秒）——防止高射速武器瞬间叠满。 */
-    private static final long BURN_COOLDOWN_MS = 500;
+    private static final long BURN_STACK_COOLDOWN_MS = 500;
 
     /** 擦伤：由主动技能「擦伤子弹」装填，命中时对附近另一个敌人造成 50% 伤害。 */
     private static final double GRAZE_RADIUS = GunnerActive.GRAZE_RADIUS;
@@ -203,10 +203,12 @@ public final class TaczBridge {
         long now = System.currentTimeMillis();
         UUID id = target.m_20148_();
         Long last = LAST_BURN.get(id);
-        if (last != null && now - last < BURN_COOLDOWN_MS) {
+        if (last != null && now - last < BURN_STACK_COOLDOWN_MS) {
             return;
         }
         LAST_BURN.put(id, now);
+        // Only add a Burning level when hits are spaced out; DebuffApplicator keeps the greater of current and new duration,
+        // so rapid continuous hits do not append duration. Stacks are capped by the core DebuffType limit.
         DebuffApplicator.stackOne(target, DebuffType.BURNING, 5, player);
     }
 
